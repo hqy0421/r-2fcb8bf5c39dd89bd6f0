@@ -1,0 +1,45 @@
+{
+  "id": "white-reed",
+  "label": "白苇滩",
+  "clockStart": "06:00",
+  "horizon": 360,
+  "base": "gate",
+  "nodes": [
+    {"id":"gate","label":"西闸","wait":true},
+    {"id":"fork","label":"木桩岔口","wait":true},
+    {"id":"rise","label":"北侧高台","wait":true},
+    {"id":"reed","label":"芦苇浅湾","wait":false},
+    {"id":"pan","label":"盐泥凹地","wait":false}
+  ],
+  "tides": [
+    {"at":0,"cm":120},
+    {"at":30,"cm":85},
+    {"at":55,"cm":55},
+    {"at":95,"cm":40},
+    {"at":145,"cm":80},
+    {"at":175,"cm":115},
+    {"at":225,"cm":135},
+    {"at":265,"cm":72},
+    {"at":310,"cm":48},
+    {"at":345,"cm":95},
+    {"at":355,"cm":null}
+  ],
+  "segments": [
+    {"id":"gate-fork","label":"入滩栈桥","from":"gate","to":"fork","minutes":9,"maxCm":150},
+    {"id":"fork-gate","label":"出滩栈桥","from":"fork","to":"gate","minutes":9,"maxCm":150},
+    {"id":"fork-reed","label":"入湾浅埂","from":"fork","to":"reed","minutes":11,"maxCm":80},
+    {"id":"reed-fork","label":"出湾浅埂","from":"reed","to":"fork","minutes":13,"maxCm":80},
+    {"id":"fork-rise","label":"高台上坡","from":"fork","to":"rise","minutes":12,"maxCm":130},
+    {"id":"rise-fork","label":"高台下坡","from":"rise","to":"fork","minutes":12,"maxCm":130},
+    {"id":"rise-reed","label":"北侧入湾步道","from":"rise","to":"reed","minutes":10,"maxCm":105},
+    {"id":"reed-rise","label":"湾内上台步道","from":"reed","to":"rise","minutes":14,"maxCm":105},
+    {"id":"rise-pan","label":"盐泥入口","from":"rise","to":"pan","minutes":12,"maxCm":90},
+    {"id":"pan-rise","label":"盐泥回台步道","from":"pan","to":"rise","minutes":12,"maxCm":90},
+    {"id":"pan-gate","label":"单向出滩石脊","from":"pan","to":"gate","minutes":24,"maxCm":75}
+  ],
+  "plots": [
+    {"id":"R1","label":"芦苇带 R1","node":"reed","minutes":18,"maxCm":75},
+    {"id":"S2","label":"盐泥边 S2","node":"pan","minutes":16,"maxCm":65},
+    {"id":"H3","label":"高台边 H3","node":"rise","minutes":10,"maxCm":150}
+  ]
+}

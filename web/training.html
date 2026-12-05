@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MarshGate · 演练图册</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/studio.css">
+  <script type="module" src="/studio.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="wordmark">MarshGate</p>
+      <h1>演练图册</h1>
+      <p>为虚构场地整理地形、样地和模拟水尺，再用同一份图册编排出勤。</p>
+      <p><a href="/" class="header-link">打开白苇滩工作台</a></p>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="studio-notice" class="notice" role="status"></p>
+    <section class="panel" aria-labelledby="library-title">
+      <div class="panel-header">
+        <div><h2 id="library-title">已保存的演练</h2><p>选择一个场地查看，或复制它作为另一份演练的起点。</p></div>
+        <button class="secondary" type="button" id="refresh-library">刷新图册</button>
+      </div>
+      <div id="scenarios" class="scenario-list"></div>
+    </section>
+    <section class="panel" aria-labelledby="edit-title">
+      <div class="panel-header">
+        <div><h2 id="edit-title">编辑演练副本</h2><p>水位和占用时间以开始时刻后的分钟填写。</p></div>
+        <label class="file-entry">打开 JSON<input type="file" id="open-catalog" accept=".json,application/json"></label>
+      </div>
+      <form id="draft-form">
+        <div id="scene-meta" class="time-fields"></div>
+        <div id="edit-groups"></div>
+        <div class="buttons">
+          <button id="check-draft" type="submit">检查可用时段</button>
+          <button id="download-draft" type="button" class="secondary">下载副本 JSON</button>
+          <button id="persist-draft" type="button" class="secondary" disabled>保存为新演练</button>
+        </div>
+      </form>
+    </section>
+    <section class="panel" id="forecast-panel" aria-labelledby="forecast-heading" hidden>
+      <div class="panel-header"><div><h2 id="forecast-heading">通行时段预检</h2><p id="forecast-caption"></p></div></div>
+      <div id="forecast-view"></div>
+    </section>
+    <section class="panel" aria-labelledby="compare-title">
+      <div class="panel-header">
+        <div><h2 id="compare-title">比较已保存的图册</h2><p>对照同标识路段和样地，检查占用规则改变后失去或新增的时间。</p></div>
+      </div>
+      <div id="comparison-controls"></div>
+      <p id="comparison-note" class="notice" role="status"></p>
+      <div id="comparison-result"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+.print-sheet {
+  width: min(52rem, 100% - 1.8rem);
+  padding: 1.25rem;
+  border: 1px solid #cedbd3;
+  border-radius: 0.55rem;
+  margin-block: 1rem;
+  background: white;
+}
+.print-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  border-bottom: 1px solid #cadad0;
+}
+.print-head h1 {
+  margin-top: 0;
+}
+.print-tools {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.print-sheet > section {
+  margin-block: 0.9rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #e0ebe4;
+}
+.print-sheet footer {
+  display: block;
+  color: #46615e;
+  font-size: 0.85rem;
+}
+.print-sheet table {
+  margin-top: 0.4rem;
+}
+.print-sheet th {
+  background: #eaf2ed;
+}
+@media print {
+  body { background: white; }
+  .print-sheet { width: 100%; border: 0; margin: 0; padding: 0; }
+  .print-tools { display: none; }
+  .print-sheet h2, .print-sheet h4 { break-after: avoid; }
+  .print-sheet tr { break-inside: avoid; }
+  .print-sheet thead { display: table-header-group; }
+  .print-sheet footer { color: black; }
+}

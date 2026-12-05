@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marshgate · 白苇滩观测计划</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="wordmark">Marshgate <span id="place-title">白苇滩</span></p>
+      <h1>潮间带观测计划</h1>
+      <p>合成水位与虚构样地，仅用于演练。</p>
+      <p><a class="header-link" href="/training">打开演练图册</a></p>
+    </div>
+  </header>
+  <main class="wrap" id="workspace" aria-busy="true">
+    <p id="notice" class="notice" role="status"></p>
+    <section class="panel" aria-labelledby="window-title">
+      <div class="panel-header">
+        <div><h2 id="window-title">通行与采样时段</h2><p>整段占用都必须落在可用时段内。</p></div>
+        <label>查看目标<select id="window-object" disabled></select></label>
+      </div>
+      <div id="bands"></div>
+      <details id="route-view"><summary>按时间查看路网</summary><div id="route-map"></div></details>
+      <details><summary>合成水尺读数</summary><div id="tides"></div></details>
+    </section>
+    <section class="panel" aria-labelledby="plan-title">
+      <div class="panel-header"><div><h2 id="plan-title">行前编排</h2><p>从西闸出发，完成尽量多的指定样地并按时返回西闸。</p></div></div>
+      <form id="plan-form">
+        <fieldset id="plan-inputs" disabled>
+          <div class="time-fields">
+            <label>出发时间<input type="time" id="start" value="06:45" min="06:00" max="11:59" required></label>
+            <label>最迟回闸<input type="time" id="deadline" value="09:00" min="06:01" max="12:00" required></label>
+          </div>
+          <fieldset id="plots" class="choices"><legend>计划采样</legend></fieldset>
+          <div class="buttons">
+            <button>计算行程</button><button type="button" class="secondary" id="adopt" disabled>采用并打开现场校对</button>
+          </div>
+        </fieldset>
+      </form>
+      <div id="plan-result" class="result" aria-live="polite"></div>
+    </section>
+    <section class="panel" id="field-panel" aria-labelledby="field-title" hidden>
+      <div class="panel-header"><div><h2 id="field-title">现场回程校对</h2><p id="session-caption"></p></div><a href="/" id="new-exercise">另起演练</a></div>
+      <form id="field-form">
+        <fieldset id="field-inputs">
+          <div class="time-fields">
+            <label>当前确认位置<select id="node"></select></label>
+            <label>当前时刻<input type="time" id="minute" min="06:00" max="12:00" required></label>
+          </div>
+          <fieldset id="completed" class="choices"><legend>现场已完成</legend></fieldset>
+          <div class="time-fields">
+            <label>现场新增封闭（仅本次出勤）<select id="closure"></select></label>
+            <label>封闭结束<input type="time" id="closure-end" max="12:00" disabled></label>
+          </div>
+          <button>保存并核对回程</button>
+        </fieldset>
+      </form>
+      <div id="field-result" class="result" aria-live="polite"></div>
+      <div id="closure-log"></div>
+      <details id="briefing">
+        <summary>出勤交接对照</summary>
+        <p><a id="handoff-link" href="/briefing/print">打开可打印交接单</a></p>
+        <div id="briefing-result"></div>
+      </details>
+      <details id="notebook"><summary>样地观察记录</summary><div id="notebook-result"></div></details>
+    </section>
+  </main>
+</body>
+</html>

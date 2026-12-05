@@ -1,0 +1,93 @@
+.scenario-list {
+  display: grid;
+  gap: 0.65rem;
+}
+.scenario-card {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #d9e7de;
+  border-radius: 0.65rem;
+}
+.scenario-card h3 { margin: 0; }
+.scenario-card p { color: #486b60; }
+.scenario-card .buttons { margin: 0; }
+.scenario-card a {
+  align-self: center;
+  font-weight: 650;
+}
+.file-entry {
+  border: 1px solid #8ca79b;
+  border-radius: 0.45rem;
+  padding: 0.35rem 0.55rem;
+}
+.file-entry input {
+  display: block;
+  max-width: min(15rem, 100%);
+  margin: 0.3rem 0;
+}
+.catalog-group {
+  min-width: 0;
+  border: 1px solid #d9e7de;
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.65rem;
+}
+.catalog-group summary { padding: 0.35rem 0; }
+.catalog-group table { table-layout: auto; }
+.catalog-group .secondary {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.88rem;
+}
+.catalog-group input:not([type=checkbox]), #scene-meta input:not([type=checkbox]) {
+  width: 100%;
+  min-width: 4rem;
+  min-height: 2.3rem;
+  border: 1px solid #80998d;
+  border-radius: 0.3rem;
+  padding: 0.25rem 0.45rem;
+  color: #162d2c;
+  background: #fff;
+}
+.catalog-group .name input { min-width: 9rem; }
+.catalog-group .empty { color: #4c6a5f; padding: 0.65rem 0; }
+.catalog-group .row-actions { white-space: nowrap; }
+#scene-meta label { flex: 1 0 9rem; }
+.forecast-graphic {
+  overflow-x: auto;
+  background: #f0f5f0;
+  border-radius: 0.5rem;
+  padding: 0.4rem;
+}
+.forecast-graphic svg {
+  display: block;
+  width: 100%;
+  min-width: 420px;
+  height: auto;
+}
+.forecast-panels { display: grid; gap: 0.65rem; }
+.forecast-panels > section { border-top: 1px solid #d9e7de; padding-top: 0.55rem; }
+.forecast-panels h3 { margin-top: 0; }
+.forecast-key { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.92rem; margin: 0.5rem 0; }
+.forecast-key span::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.3rem; }
+.forecast-key .tide::before { background: #2c766f; }
+.forecast-key .missing::before { background: #ccd4cc; }
+.compare-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.compare-form button { margin-bottom: 0.25rem; }
+#comparison-result > div {
+  padding-block: 0.5rem;
+  border-bottom: 1px solid #e0ebe4;
+}
+@media (max-width: 650px) {
+  .scenario-card { grid-template-columns: 1fr; }
+  .scenario-card .buttons { justify-content: flex-start; }
+  .catalog-group { padding: 0.45rem; }
+}
