@@ -1,6 +1,7 @@
 import { covers, windowReport } from '../rules/windows.js';
+import { crossTide } from '../rules/tide.js';
 
-function schedule(catalog, { origin, start, deadline, plots, closures }) {
+function schedule(catalog, { origin, start, deadline, plots, closures, tide = false }) {
   if (start > deadline) return null;
   const report = windowReport(catalog, closures);
   const nodes = new Map(catalog.nodes.map(node => [node.id, node]));
@@ -30,10 +31,14 @@ function schedule(catalog, { origin, start, deadline, plots, closures }) {
         });
       }
       for (const segment of outgoing.get(node)) {
-        const end = minute + segment.minutes;
+        // 潮向模式下，途中遇到转向的路段按顺/逆潮分段推进，抵达分钟可能不同于固定用时；
+        // 未配置 tide 的路段 crossTide 仍返回 start + segment.minutes。
+        const crossing = tide ? crossTide(catalog, segment, minute) : null;
+        const end = crossing ? crossing.end : minute + segment.minutes;
         if (!covers(segment.bands, minute, end)) continue;
         offer(segment.to, end, mask, count, state, {
           kind: 'walk', segmentId: segment.id, from: node, to: segment.to, start: minute, end,
+          ...(crossing?.modeled ? { tide: { mode: crossing.mode, turns: crossing.turns.map(turn => turn.at) } } : {}),
         });
       }
       for (const [index, plot] of selected.entries()) {
@@ -77,6 +82,31 @@ export function plan(catalog, { start, deadline, plots }) {
 export function returnCheck(catalog, { node, minute, deadline, closures }) {
   const best = schedule(catalog, {
     origin: node, start: minute, deadline, plots: [], closures,
+  });
+  return {
+    safe: best !== null,
+    arrival: best?.minute ?? null,
+    steps: timeline(best),
+  };
+}
+
+// 潮向编排：步行段按 rules/tide.js 的顺/逆潮与转向核算耗时。
+// 固定用时的 plan/returnCheck 保持不变，这里供潮向核对与潮向回程使用。
+export function planTide(catalog, { start, deadline, plots }) {
+  const best = schedule(catalog, {
+    origin: catalog.base, start, deadline, plots, closures: [], tide: true,
+  });
+  const steps = timeline(best);
+  const covered = steps.filter(step => step.kind === 'sample').map(step => step.plotId);
+  return {
+    start, deadline, plots: [...plots], arrival: best?.minute ?? null, steps, covered,
+    missed: plots.filter(plot => !covered.includes(plot)),
+  };
+}
+
+export function returnCheckTide(catalog, { node, minute, deadline, closures = [] }) {
+  const best = schedule(catalog, {
+    origin: node, start: minute, deadline, plots: [], closures, tide: true,
   });
   return {
     safe: best !== null,

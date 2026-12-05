@@ -1,3 +1,5 @@
+import { tideTurns } from './tide.js';
+
 export function tideAt(catalog, minute) {
   if (minute < 0 || minute >= catalog.horizon) return null;
   let value = null;
@@ -33,6 +35,7 @@ export function windowBands(catalog, item, closures = []) {
 export function windowReport(catalog, closures = []) {
   const describe = item => ({ ...item, bands: windowBands(catalog, item, closures) });
   return {
+    turns: tideTurns(catalog),
     segments: catalog.segments.map(describe),
     plots: catalog.plots.map(describe),
   };

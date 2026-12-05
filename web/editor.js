@@ -9,9 +9,12 @@ const FIELDSETS = {
   segments: {
     label: '有向路段',
     keys: [['id', '路段标识'], ['label', '名称'], ['from', '由', 'place'], ['to', '去', 'place'],
-      ['minutes', '用时', 'number'], ['maxCm', '水位上限', 'number']],
+      ['minutes', '固定用时', 'number'], ['maxCm', '水位上限', 'number'],
+      ['tideRising', '涨潮时流向', 'tide-rising'],
+      ['tideWith', '顺潮用时', 'tide-with'],
+      ['tideAgainst', '逆潮用时', 'tide-against']],
     newRow: target => ({ id: nextKey('path', target.segments), label: '新路段',
-      from: target.nodes[0]?.id ?? '', to: target.nodes[1]?.id ?? '', minutes: 5, maxCm: 90 }),
+      from: target.nodes[0]?.id ?? '', to: target.nodes[1]?.id ?? '', minutes: 5, maxCm: 90, tide: null }),
   },
   plots: {
     label: '样地',
@@ -102,6 +105,12 @@ export class CatalogEditor {
 
   field(kind, item, index, [key, label, notation]) {
     const at = kind + '[' + index + '].' + key;
+    if (kind === 'segments' && notation === 'tide-rising') {
+      return this.tideRisingField(item, at, label, index);
+    }
+    if (kind === 'segments' && (notation === 'tide-with' || notation === 'tide-against')) {
+      return this.tideMinutesField(item, at, label, index, notation);
+    }
     const value = item[key];
     const input = notation === 'place'
       ? selectLabel(label, value, places(this.target, value))[1] : node('input');
@@ -122,10 +131,60 @@ export class CatalogEditor {
     return input;
   }
 
+  tideRisingField(item, at, label, index) {
+    const current = item.tide?.rising ?? '';
+    const [, select] = selectLabel(label, current, [
+      ['', '不设潮向计时（固定用时）'],
+      ['with', '涨潮时与路段同向（涨潮即顺潮）'],
+      ['against', '涨潮时与路段反向（落潮即顺潮）'],
+    ]);
+    select.dataset.field = at;
+    select.setAttribute('aria-label', FIELDSETS.segments.label + ' ' + (index + 1) + ' ' + label);
+    select.addEventListener('change', () => {
+      if (!select.value) {
+        delete item.tide;
+      } else {
+        const previous = item.tide ?? {};
+        item.tide = {
+          rising: select.value,
+          withMinutes: Number.isInteger(previous.withMinutes) ? previous.withMinutes : item.minutes,
+          againstMinutes: Number.isInteger(previous.againstMinutes)
+            ? previous.againstMinutes : Math.max(1, Math.round(item.minutes * 1.4)),
+        };
+      }
+      this.changed();
+    });
+    return select;
+  }
+
+  tideMinutesField(item, at, label, index, notation) {
+    const key = notation === 'tide-with' ? 'withMinutes' : 'againstMinutes';
+    const input = node('input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = String(this.target.horizon);
+    input.value = item.tide?.[key] ?? '';
+    input.dataset.field = at;
+    input.setAttribute('aria-label', FIELDSETS.segments.label + ' ' + (index + 1) + ' ' + label);
+    input.addEventListener('input', () => {
+      const value = input.valueAsNumber;
+      if (!Number.isInteger(value) || value < 1 || value > this.target.horizon) return;
+      if (!item.tide) {
+        item.tide = { rising: 'with', withMinutes: item.minutes, againstMinutes: item.minutes };
+      }
+      item.tide[key] = value;
+      this.changed();
+    });
+    return input;
+  }
+
   syncPlaces(identity) {
     for (const element of [...this.meta.querySelectorAll('select'), ...this.groups.querySelectorAll('select')]) {
       const token = element.dataset.field;
       if (token === identity) continue;
+      // 只有引用地点的下拉需要随地点增删/改名重建；潮向流向等其它 select 保持自身选项。
+      const isPlaceToken = token === 'base' || /\.(from|to|node)$/.test(token);
+      if (!isPlaceToken) continue;
       const found = /^(\w+)\[(\d+)\]\.(\w+)$/.exec(token);
       const value = found ? this.target[found[1]][Number(found[2])][found[3]] : this.target[token];
       element.replaceChildren(...places(this.target, value).map(([id, name]) => new Option(name, id)));

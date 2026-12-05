@@ -64,6 +64,21 @@ export function startMinute(clockStart) {
   return 60 * Number(match[1]) + Number(match[2]);
 }
 
+function tideSpec(raw, field, horizon) {
+  if (raw === undefined || raw === null) return null;
+  const value = object(raw, field + '.tide');
+  const orientation = value.rising;
+  expect(['with', 'against', 'forward', 'backward'].includes(orientation),
+    field + '.tide.rising', '潮向应填写 with（涨潮顺向）或 against（涨潮逆向）。');
+  const withMinutes = integer(value.withMinutes, field + '.tide.withMinutes', 1, horizon);
+  const againstMinutes = integer(value.againstMinutes, field + '.tide.againstMinutes', 1, horizon);
+  return {
+    rising: orientation === 'with' || orientation === 'forward' ? 'with' : 'against',
+    withMinutes,
+    againstMinutes,
+  };
+}
+
 export function scenario(value, id) {
   const source = object(value, '图册');
   const horizon = integer(source.horizon, 'horizon', 10, 600);
@@ -82,7 +97,8 @@ export function scenario(value, id) {
     const to = member(entry.to, nodeIds, field + '.to');
     expect(from !== to, field + '.to', '路段须连接两个不同地点。');
     return { from, to, minutes: integer(entry.minutes, field + '.minutes', 1, horizon),
-      maxCm: integer(entry.maxCm, field + '.maxCm', -200, 300) };
+      maxCm: integer(entry.maxCm, field + '.maxCm', -200, 300),
+      tide: tideSpec(entry.tide, field, horizon) };
   });
   const plots = identified(source.plots, 'plots', 0, 8, (entry, field) => ({
     node: member(entry.node, nodeIds, field + '.node'),

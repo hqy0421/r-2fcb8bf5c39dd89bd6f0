@@ -180,3 +180,29 @@ summary { cursor: pointer; font-weight: 650; }
 }
 .route-node { pointer-events: none; }
 [hidden] { display: none !important; }
+
+/* 潮向转向核对（通行表下方） */
+.tide-panel { margin-top: 1rem; border-top: 1px dashed #c3d2c8; padding-top: .8rem; }
+.tide-panel h4 { margin: .6rem 0 .35rem; color: #225749; }
+.tide-turn-block .tide-verdict,
+.tide-journey-report .tide-verdict,
+.tide-segment-report .tide-verdict {
+  margin: .5rem 0; padding: .65rem .85rem; border-radius: .55rem;
+  border: 1px solid #cdd9d0; background: #f4f8f5;
+}
+.tide-verdict.is-ok { border-color: #9cc7b4; background: #e9f4ee; }
+.tide-verdict.is-blocked { border-color: #d9a7a0; background: #fbeeea; }
+.tide-verdict p { margin: .2rem 0; }
+.tide-block-cite { font-weight: 700; color: #8b2e24; }
+.tide-check-form {
+  display: flex; flex-wrap: wrap; gap: .6rem; align-items: end;
+  margin: .7rem 0; padding: .65rem .8rem; background: #f2f7f3;
+  border: 1px solid #d4e0d8; border-radius: .55rem;
+}
+.tide-check-form label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
+.tide-check-form input[type="time"] { padding: .3rem .4rem; }
+.tide-briefing-section { margin-top: 1rem; border-top: 1px solid #d4e0d8; padding-top: .5rem; }
+@media print {
+  .tide-check-form, #tide-submit { display: none !important; }
+  .tide-panel { break-inside: avoid; }
+}

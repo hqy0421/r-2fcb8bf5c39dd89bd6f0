@@ -27,8 +27,10 @@
   "segments": [
     {"id":"gate-fork","label":"入滩栈桥","from":"gate","to":"fork","minutes":9,"maxCm":150},
     {"id":"fork-gate","label":"出滩栈桥","from":"fork","to":"gate","minutes":9,"maxCm":150},
-    {"id":"fork-reed","label":"入湾浅埂","from":"fork","to":"reed","minutes":11,"maxCm":80},
-    {"id":"reed-fork","label":"出湾浅埂","from":"reed","to":"fork","minutes":13,"maxCm":80},
+    {"id":"fork-reed","label":"入湾浅埂","from":"fork","to":"reed","minutes":11,"maxCm":80,
+      "tide":{"rising":"with","withMinutes":10,"againstMinutes":11}},
+    {"id":"reed-fork","label":"出湾浅埂","from":"reed","to":"fork","minutes":13,"maxCm":80,
+      "tide":{"rising":"against","withMinutes":13,"againstMinutes":18}},
     {"id":"fork-rise","label":"高台上坡","from":"fork","to":"rise","minutes":12,"maxCm":130},
     {"id":"rise-fork","label":"高台下坡","from":"rise","to":"fork","minutes":12,"maxCm":130},
     {"id":"rise-reed","label":"北侧入湾步道","from":"rise","to":"reed","minutes":10,"maxCm":105},

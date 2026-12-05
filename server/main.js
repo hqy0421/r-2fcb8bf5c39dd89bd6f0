@@ -7,10 +7,11 @@ import { directory } from '../data/library.js';
 import { ScenarioError } from '../data/schema.js';
 import { windowReport } from '../rules/windows.js';
 import { plan } from '../journeys/planner.js';
+import { checkTideJourney, checkTideSegment } from '../journeys/tide-check.js';
 import { adopt, createStore, review } from '../field/sessions.js';
 import { NotebookError } from '../field/observations.js';
 import { briefing } from '../field/briefing.js';
-import { fieldInput, planInput, RequestError } from './inputs.js';
+import { fieldInput, planInput, tideCheckInput, RequestError } from './inputs.js';
 import { chooseScenario, scenarioForSession, scenarioResponse } from './scenarios.js';
 import { notebookResponse } from './notebook.js';
 
@@ -29,6 +30,7 @@ const assets = new Map([
   ['/comparison.js', ['comparison.js', 'text/javascript; charset=utf-8']],
   ['/route-map.js', ['route-map.js', 'text/javascript; charset=utf-8']],
   ['/map-layout.js', ['map-layout.js', 'text/javascript; charset=utf-8']],
+  ['/tide-panel.js', ['tide-panel.js', 'text/javascript; charset=utf-8']],
   ['/briefing/print', ['briefing-print.html', 'text/html; charset=utf-8']],
   ['/briefprint.js', ['briefprint.js', 'text/javascript; charset=utf-8']],
   ['/briefing-print.css', ['briefing-print.css', 'text/css; charset=utf-8']],
@@ -101,6 +103,14 @@ export function createApp({ storePath = 'var/sessions.json', scenarioPath = stor
       if (method === 'POST' && path === '/api/plan') {
         const active = chooseScenario(library, scenarioId);
         return json(response, 200, plan(active, planInput(active, await body(request))));
+      }
+      if (method === 'POST' && path === '/api/tide-check') {
+        const active = chooseScenario(library, scenarioId);
+        const input = tideCheckInput(active, await body(request));
+        const result = input.mode === 'journey'
+          ? checkTideJourney(active, input)
+          : checkTideSegment(active, input);
+        return json(response, 200, result);
       }
       if (method === 'POST' && path === '/api/sessions') {
         const active = chooseScenario(library, scenarioId);

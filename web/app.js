@@ -2,13 +2,14 @@ import { showBriefing } from './briefing.js';
 import { clockMinutes, clockText, node as element, param, request as api, table } from './forms.js';
 import { FieldNotebook } from './notebook.js';
 import { RouteMap } from './route-map.js';
+import { mountTidePanel } from './tide-panel.js';
 
 const byId = id => document.getElementById(id);
 const statusLabels = {
   open: '可用', 'high-tide': '水位过高', closure: '现场封闭', unknown: '缺测',
 };
 
-const state = { catalog: null, windows: null, session: null, preview: null };
+const state = { catalog: null, windows: null, session: null, preview: null, planResult: null };
 let busy = false;
 const notebook = new FieldNotebook(byId('notebook-result'));
 const network = new RouteMap(byId('route-map'), selection => {
@@ -79,6 +80,18 @@ function drawWindows() {
       : '—',
   ]);
   byId('bands').replaceChildren(rule, track, table(['时段', '判定', '占用提示'], rows));
+  const tideHost = element('div');
+  tideHost.id = 'tide-panel';
+  byId('bands').append(tideHost);
+  mountTidePanel(tideHost, {
+    catalog: state.catalog,
+    report: state.windows,
+    item,
+    plan: state.planResult,
+    closures: state.session?.closures ?? [],
+    defaults: { start: readTime('start'), deadline: readTime('deadline') },
+    check: payload => api(param('/api/tide-check', { scenario: state.catalog.id }), payload),
+  });
 }
 
 function fillSelect(id, options) {
@@ -156,6 +169,7 @@ function configure() {
 
 function showSession(session) {
   state.session = session;
+  state.planResult = session.plan;
   const { plan, latest, closures } = session;
   byId('field-panel').hidden = false;
   byId('handoff-link').href = param('/briefing/print', { session: session.id });
@@ -218,8 +232,10 @@ byId('route-view').addEventListener('toggle', () => {
 byId('plan-form').addEventListener('input', () => {
   if (!state.preview || state.session) return;
   state.preview = null;
+  state.planResult = null;
   byId('plan-result').replaceChildren();
   controls();
+  if (state.windows) drawWindows();
 });
 byId('plan-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -227,7 +243,9 @@ byId('plan-form').addEventListener('submit', event => {
     const input = { start: readTime('start'), deadline: readTime('deadline'), plots: selected('plots') };
     const result = await api(param('/api/plan', { scenario: state.catalog.id }), input);
     state.preview = input;
+    state.planResult = result;
     drawPlan(result);
+    drawWindows();
   });
 });
 byId('adopt').addEventListener('click', () => run(async () => {

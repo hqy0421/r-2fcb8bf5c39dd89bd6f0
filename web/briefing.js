@@ -1,3 +1,5 @@
+import { renderTideBriefing } from './tide-panel.js';
+
 function table(title, report, clock, statusLabels) {
   const section = document.createElement('section');
   const caption = document.createElement('h4');
@@ -44,5 +46,6 @@ export function showBriefing(target, data, clock, statusLabels) {
   target.replaceChildren(note,
     table('采用时的行程', data.published, clock, statusLabels),
     table('原行程对照当前通告', data.originalUnderNotices, clock, statusLabels),
-    table('最后校对的回程', data.checkedReturn, clock, statusLabels));
+    table('最后校对的回程', data.checkedReturn, clock, statusLabels),
+    renderTideBriefing(data.tideCheck, clock));
 }
